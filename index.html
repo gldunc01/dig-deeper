@@ -745,9 +745,9 @@ async function drawTab(){
       <button class="btn small" style="margin-top:8px" id="addnote">Save note</button>`;
     $("addnote").onclick = () => { const t = $("nt").value.trim(); if(!t) return; (S.notes[k] ||= []).push({t, src: "me", at: Date.now()}); saveNotes(); $("v" + R.sel)?.classList.add("noted"); drawTab(); toast("Note saved"); };
   } else {
-    sb.innerHTML = `<p style="margin-top:0">Your Preacher's Outline & Sermon Bible lives in Olive Tree. This opens ${esc(bk(R.b).name)} ${R.c}:${R.sel} there, and the commentary in your split screen follows along.</p>
+    sb.innerHTML = `<p style="margin-top:0">Your Preacher's Outline &amp; Sermon Bible lives in Olive Tree. This opens ${esc(label(r))} there; with the setup below, your commentary sits beside it.</p>
       <div class="acts"><a class="btn small" href="${otUrl(r)}" data-ot>${I.tree}Open in Olive Tree</a><a class="btn small ghost" href="${nasbUrl(r)}" target="_blank" rel="noopener">${I.ext}Read in the ${S.set.ed === "NASB1995" ? "NASB 1995" : "NASB"}</a></div>
-      <p class="small muted">Tip: in Olive Tree, open the split window and choose the Preacher's Outline & Sermon Bible so it follows the verse you're on.</p>`;
+      ${OT_SETUP}`;
   }
 }
 async function contextTab(){
@@ -756,6 +756,8 @@ async function contextTab(){
   sb.innerHTML = `${ch && ch.o.length ? `<p class="kicker">${esc(bk(R.b).id === 19 ? "Psalm " + R.c : "Chapter " + R.c)} outline</p><ul class="take">${ch.o.map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}
     <p class="kicker" style="margin-top:14px">About ${esc(bk(R.b).name)}</p><div class="comm" id="introc"><div class="who"><span>Matthew Henry's introduction</span></div>${intro.map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
 }
+
+const OT_SETUP = `<p class="kicker" style="margin-top:12px">One-time setup in Olive Tree</p><p class="small" style="margin:4px 0 6px">Olive Tree's links can only open a verse, not a book inside the app, so they land in whatever Bible you last had open. Set this up once and your commentary will follow every link:</p><ol class="small" style="margin:0;padding-left:20px"><li>In Olive Tree, open your NASB from the Library, so links land in it instead of the ESV.</li><li>Tap Open Study Center, then Parallel, and choose the Preacher's Outline &amp; Sermon Bible.</li><li>Double-tap the link icon in the corner of that window so it stays locked to the verse.</li></ol><p class="small muted" style="margin:6px 0 0">Olive Tree remembers this, so after that each Olive Tree button here opens the verse with your commentary beside it.</p>`;
 
 /* ---------------- highlights ---------------- */
 let lastSel = null;
@@ -777,6 +779,7 @@ function settingsSheet(){
   openSheet(`<h3>Settings</h3>
     <label class="lb">NASB edition for links</label>
     <div class="seg"><button id="e20" aria-pressed="${S.set.ed !== "NASB1995"}">NASB 2020</button><button id="e95" aria-pressed="${S.set.ed === "NASB1995"}">NASB 1995</button></div>
+    <label class="lb">Olive Tree setup</label>${OT_SETUP}
     <label class="lb">Bring in your Olive Tree notes</label>
     <p class="small" style="margin:0 0 8px">On the Olive Tree website, sign in and choose Export Notes. Olive Tree emails a spreadsheet (.csv) of your notes. Pick that file here and your notes show up under the matching verses.</p>
     <input type="file" id="otcsv" accept=".csv,text/csv" class="field">
