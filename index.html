@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dig Deeper</title>
+<meta name="claude:search" content="A personal Bible study reference app. Ask what the Bible says about a topic and get Old and New Testament passages with a plain summary, Matthew Henry commentary under each passage, cross-references and links into the Olive Tree app. Save findings to tagged folders and turn a topic into a study outline. Warm linen and sage, like a study journal.">
+<meta name="theme-color" content="#F4EDE1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dig Deeper">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --linen:#F4EDE1; --linen2:#FAF6EE; --card:#FFFDF8; --ink:#37382A; --muted:#706F59;
+  --sage:#9BAE8D; --sage-soft:#E4EADA; --sage-deep:#5F7652; --olive:#6E7A45; --olive-deep:#4E5930;
+  --line:#E7DDCB; --gold:#A8894C; --hl:#F3E7C4; --shadow:0 1px 2px rgba(78,89,48,.06),0 8px 24px rgba(78,89,48,.08);
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Nunito Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{scroll-padding-top:80px}
+body{font-family:var(--sans);color:var(--ink);background-color:var(--linen);
+  background-image:repeating-linear-gradient(0deg,rgba(120,105,80,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,105,80,.03) 0 1px,transparent 1px 4px);
+  min-height:100vh;line-height:1.55;font-size:16.5px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:16px}
+button{cursor:pointer}
+a{color:var(--olive-deep)}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand span{font-family:var(--serif);font-weight:700;font-size:26px;color:var(--olive-deep)}
+.seg{display:inline-flex;background:var(--sage-soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px;color:var(--olive-deep);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--olive);color:#fff}
+.iconbtn{background:none;border:0;padding:9px;border-radius:50%;color:var(--muted);min-width:44px;min-height:44px;display:grid;place-items:center}
+.iconbtn svg{width:22px;height:22px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
+h1.title{font-size:40px;color:var(--ink);margin:6px 0 8px}
+h2{font-size:28px;margin:22px 0 10px;color:var(--olive-deep)}
+h3{font-size:22px}
+.sub{color:var(--muted);margin:0 0 16px}
+.kicker{font-size:14px;font-weight:800;color:var(--sage-deep);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card.sage{background:linear-gradient(160deg,#EEF2E7,#E1E8D5);border-color:#D5DEC7}
+.hero{background:linear-gradient(160deg,#6F7B46,#4E5930);color:#FBF8EF;border-radius:26px;padding:24px 20px 20px;margin:0 0 18px;box-shadow:var(--shadow)}
+.hero h1{font-size:36px;margin:0 0 4px;color:#fff}
+.hero p{margin:0 0 16px;color:#E6EAD7}
+.search{display:flex;gap:8px;background:#FFFDF8;border-radius:16px;padding:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.search input{flex:1;border:0;background:none;padding:10px 10px;font-size:17px;outline:none;color:var(--ink)}
+.search button{border:0;background:var(--olive);color:#fff;border-radius:12px;padding:0 18px;font-weight:800;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--linen2);border-radius:999px;padding:8px 13px;font-size:14.5px;font-weight:700;color:var(--olive-deep);min-height:38px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.hero .chip{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.25);color:#fff}
+.chip.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.chip svg{width:16px;height:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15.5px;background:var(--olive);color:#fff;min-height:46px;text-decoration:none}
+.btn.ghost{background:var(--sage-soft);color:var(--olive-deep)}
+.btn.line{background:none;border:1px solid var(--line);color:var(--olive-deep)}
+.btn.small{min-height:38px;padding:8px 12px;font-size:14px;border-radius:12px}
+.btn svg{width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.tile{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.tile b{display:block;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.15;color:var(--ink)}
+.tile span{font-size:13.5px;color:var(--muted)}
+.sum{font-size:18px;margin:0 0 12px}
+ul.take{margin:0;padding-left:20px}ul.take li{margin:4px 0}
+.testament{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+.testament h2{margin:0}
+.testament span{color:var(--muted);font-size:14px}
+.pass{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 12px;margin:0 0 14px;box-shadow:var(--shadow)}
+.pass .ref{font-family:var(--serif);font-weight:700;font-size:23px;color:var(--olive-deep);background:none;border:0;padding:0;text-align:left}
+.pass .note{color:var(--muted);margin:2px 0 8px;font-size:15px}
+.vtext{font-family:var(--serif);font-size:20.5px;line-height:1.45;margin:6px 0 10px}
+.vtext sup{font-family:var(--sans);font-size:11px;font-weight:800;color:var(--sage-deep);margin-right:3px}
+.vtext .more{font-family:var(--sans);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.comm{border-left:3px solid var(--sage);background:var(--linen2);border-radius:0 14px 14px 0;padding:10px 14px;margin:10px 0 6px;font-size:15.5px}
+.comm .who{font-size:13px;font-weight:800;color:var(--sage-deep);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.comm p{margin:6px 0}
+.comm.clip p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.linkish{background:none;border:0;padding:4px 0;color:var(--olive-deep);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.mine{background:#FBF4E2;border:1px solid #EDDDB5;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px}
+.mine .who{font-size:13px;font-weight:800;color:var(--gold)}
+.word{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.word:first-child{border-top:0}
+.word b{font-family:var(--serif);font-size:21px;font-style:italic}
+.word small{display:block;color:var(--muted);font-size:12.5px;font-weight:700}
+ol.qs{margin:0;padding-left:22px}ol.qs li{margin:6px 0;font-family:var(--serif);font-size:20px;line-height:1.3}
+.nv{padding:10px 0;border-top:1px solid var(--line)}
+.nv:first-child{border-top:0}
+.nv .lab{font-weight:700;margin-bottom:6px}
+.refchip{border:1px solid var(--line);background:var(--linen2);border-radius:10px;padding:5px 9px;font-size:14px;font-weight:700;color:var(--olive-deep);margin:0 6px 6px 0;min-height:34px}
+.refchip.ot{border-color:#E2D6BD}
+.refchip.nt{background:#EEF2E7;border-color:#D5DEC7}
+.preview{background:var(--linen2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:2px 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.empty{color:var(--muted);font-style:italic}
+.foot{font-size:13px;color:var(--muted);margin:30px 0 0;line-height:1.5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:4px;padding:8px 10px calc(8px + var(--safe-b));background:rgba(250,246,238,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+nav.tabs button{flex:1;max-width:140px;border:0;background:none;border-radius:14px;padding:6px 4px;font-size:12.5px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--olive-deep);background:var(--sage-soft)}
+/* reader */
+#reader{position:fixed;inset:0;z-index:40;background:var(--linen);display:none;flex-direction:column}
+#reader.open{display:flex}
+.rbar{display:flex;align-items:center;gap:6px;padding:calc(8px + var(--safe-t)) 10px 8px;border-bottom:1px solid var(--line);background:var(--linen2)}
+.rbar select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 8px;min-height:42px;max-width:46vw}
+.rbar .sp{flex:1}
+.rbody{flex:1;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.rtext{overflow-y:auto;padding:16px 18px 40vh}
+.rtext h3{font-size:30px;color:var(--olive-deep);margin:4px 0 12px}
+.rv{font-family:var(--serif);font-size:21px;line-height:1.5;padding:2px 4px;border-radius:8px;cursor:pointer;display:inline}
+.rv sup{font-family:var(--sans);font-size:11px;font-weight:800;color:var(--sage-deep);margin:0 3px 0 2px}
+.rv.hit{background:#EAF0DF}
+.rv.sel{background:var(--hl);box-shadow:0 0 0 2px #E8D59F}
+.rv.noted sup{color:var(--gold);text-decoration:underline}
+.rnav{display:flex;justify-content:space-between;gap:8px;margin:22px 0}
+.study{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:64vh;display:none;flex-direction:column;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(78,89,48,.15)}
+.study.open{display:flex}
+.study .sh{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
+.study .sh b{font-family:var(--serif);font-size:22px;color:var(--olive-deep);flex:1}
+.study .stabs{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;border-bottom:1px solid var(--line)}
+.study .stabs button{flex:none;border:0;background:var(--linen2);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;color:var(--olive-deep);min-height:38px}
+.study .stabs button.on{background:var(--olive);color:#fff}
+.study .sb{overflow-y:auto;padding:12px 16px calc(16px + var(--safe-b))}
+.xr{margin:0 0 10px}
+.xr .an{font-weight:800;font-size:14.5px;margin-bottom:4px}
+@media(min-width:900px){
+  .rbody{grid-template-columns:minmax(0,1fr) minmax(0,440px)}
+  .rtext{padding-bottom:60px}
+  .study{position:static;display:flex;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);box-shadow:none}
+  .study .sh .iconbtn.close{display:none}
+}
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(40,42,28,.35);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:620px;max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + var(--safe-b))}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{font-size:26px;margin:0 0 8px}
+.field{width:100%;border:1px solid var(--line);background:var(--linen2);border-radius:14px;padding:12px 14px;font-size:16px;outline:none}
+.field:focus{border-color:var(--sage);background:#fff}
+textarea.field{min-height:110px;resize:vertical;line-height:1.45}
+label.lb{display:block;font-size:13.5px;font-weight:800;color:var(--muted);margin:14px 0 6px}
+pre.outline{white-space:pre-wrap;font-family:var(--sans);font-size:14.5px;background:var(--linen2);border:1px solid var(--line);border-radius:14px;padding:14px;max-height:46vh;overflow:auto;margin:10px 0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 10px;box-shadow:var(--shadow)}
+.item .k{font-size:12.5px;font-weight:800;color:var(--sage-deep)}
+.item .t{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15;margin:2px 0 4px}
+.item .q{font-family:var(--serif);font-size:18px;line-height:1.4;margin:6px 0}
+.item .r{background:#FBF4E2;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--olive-deep);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14.5px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+#hlbtn{position:fixed;z-index:70;display:none;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--safe-b))}
+.prog{height:6px;background:var(--sage-soft);border-radius:9px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--olive);width:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{nav.tabs,header.top,.acts,.noprint{display:none!important}body{background:#fff}.card,.pass{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="brand" id="homeBtn" aria-label="Dig Deeper home"><img src="icons/apple-touch-icon.png" alt=""><span>Dig Deeper</span></button>
+    <div class="row" style="align-items:center;flex-wrap:nowrap">
+      <div class="seg" role="group" aria-label="Study depth">
+        <button id="mQuick" aria-pressed="true">Quick</button>
+        <button id="mDeep" aria-pressed="false">Deep study</button>
+      </div>
+      <button class="iconbtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+  <main id="view"><p class="muted">Opening your study tools…</p></main>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button id="tFind" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ask</button>
+  <button id="tRead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1.3 6.5-1.3 10 1 3.5-2.3 7-2.3 10-1v14c-3-1.3-6.5-1.3-10 1-3.5-2.3-7-2.3-10-1z"/><path d="M12 6v14"/></svg>Read</button>
+  <button id="tBinder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Binder</button>
+</nav>
+
+<div id="reader" aria-label="Bible reader">
+  <div class="rbar">
+    <button class="iconbtn" id="rBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <select id="rBook" aria-label="Book"></select>
+    <select id="rCh" aria-label="Chapter"></select>
+    <span class="sp"></span>
+    <button class="iconbtn" id="rClose" aria-label="Close reader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="rbody">
+    <div class="rtext" id="rText"></div>
+    <aside class="study" id="study">
+      <div class="sh"><b id="sRef">Tap a verse</b><button class="iconbtn close" id="sClose" aria-label="Hide study notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <div class="stabs" id="sTabs"></div>
+      <div class="sb" id="sBody"><p class="muted">Tap any verse to see commentary, cross-references, background and your notes.</p></div>
+    </aside>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<button class="btn" id="hlbtn">Save highlight to binder</button>
+<div class="toast" id="toast"></div>
+
+<script src="topics.js"></script>
+<script>
+{
+/* ---------------- state ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ toast("This browser isn't saving right now"); } }
+};
+const DEF_FOLDERS = [{id:"marriage",name:"Marriage"},{id:"parenting",name:"Parenting"},{id:"caregiving",name:"Caregiving"},{id:"youth",name:"Youth Ministry"}];
+const S = {
+  set: Object.assign({mode:"quick", ed:"NASB"}, store.get("dd-set", {})),
+  folders: store.get("dd-folders", DEF_FOLDERS),
+  binder: store.get("dd-binder", []),
+  notes: store.get("dd-notes", {}),
+  recent: store.get("dd-recent", []),
+  q: ""
+};
+const saveSet = () => store.set("dd-set", S.set);
+const saveBinder = () => { store.set("dd-binder", S.binder); store.set("dd-folders", S.folders); };
+const saveNotes = () => store.set("dd-notes", S.notes);
+const IN_PREVIEW = /claude/.test(location.hostname);
+let BOOKS = [], NAVES = null;
+const cache = {b:{}, m:{}, x:{}};
+const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+async function getJSON(p){ const r = await fetch(p); if(!r.ok) throw new Error(p); return r.json(); }
+async function book(id){ return cache.b[id] ||= getJSON("data/b/" + id + ".json"); }
+async function mh(id){ return cache.m[id] ||= getJSON("data/m/" + id + ".json"); }
+async function xrefs(id){ return cache.x[id] ||= getJSON("data/x/" + id + ".json").catch(() => ({})); }
+async function naves(){ return NAVES ||= getJSON("data/naves.json"); }
+
+/* ---------------- references ---------------- */
+const ALIAS = {};
+function key(s){ return s.toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function initAliases(){
+  const extra = {psalm:19,psalms:19,pss:19,psa:19,jn:43,jhn:43,mt:40,mk:41,mrk:41,lk:42,luk:42,rm:45,ro:45,gn:1,ge:1,ex:2,exo:2,dt:5,deu:5,jos:6,jdg:7,jg:7,rth:8,
+    "1sm":9,"2sm":10,"1ki":11,"2ki":12,"1ch":13,"2ch":14,neh:16,est:17,jb:18,pr:20,prv:20,pro:20,ecc:21,qoh:21,so:22,sos:22,songofsongs:22,canticles:22,is:23,jr:24,
+    la:25,ezk:26,eze:26,dn:27,ho:28,jl:29,jol:29,am:30,ob:31,oba:31,jnh:32,jon:32,mi:33,na:34,nam:34,hb:35,zep:36,hg:37,zc:38,zec:38,ml:39,
+    ac:44,act:44,"1co":46,"2co":47,ga:48,ep:49,php:50,phi:50,co:51,"1th":52,"2th":53,"1ti":54,"2ti":55,tit:56,phm:57,phlm:57,philem:57,hb2:58,jas:59,jm:59,
+    "1pe":60,"1pt":60,"2pe":61,"2pt":61,"1jn":62,"1jo":62,"2jn":63,"3jn":64,jud:65,jd:65,re:66,rv:66,revelations:66,songofsolomon:22};
+  BOOKS.forEach(b => { ALIAS[key(b.name)] = b.id; ALIAS[key(b.abbr)] = b.id; ALIAS[key(b.usfm)] = b.id; });
+  Object.entries(extra).forEach(([k, v]) => ALIAS[k] = v);
+  ["first","1st","i"].forEach(p => BOOKS.forEach(b => { if(/^1 /.test(b.name)) ALIAS[p + key(b.name.slice(2))] = b.id; }));
+  ["second","2nd","ii"].forEach(p => BOOKS.forEach(b => { if(/^2 /.test(b.name)) ALIAS[p + key(b.name.slice(2))] = b.id; }));
+}
+function bookId(name){
+  const k = key(name); if(ALIAS[k]) return ALIAS[k];
+  if(k.length >= 3){ const b = BOOKS.find(b => key(b.name).startsWith(k)); if(b) return b.id; }
+  return 0;
+}
+const BOOKRE = /((?:[1-3]|i{1,3}|first|second|third)\s*)?([A-Za-z][A-Za-z.]*(?:\s(?:of\s)?[A-Za-z]+)?)\.?\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(\d+)(?::(\d+))?)?)?/g;
+/* Parse "Ps 103:8-12", "Matt 6:14,15; 18:21-35", "Num 17", "Gen 1:1-2:3" into ranges {b,c,v,c2,v2} */
+function parseRefs(str){
+  const out = []; let cur = 0;
+  for(const part of String(str).split(/[;|]/)){
+    let p = part.trim(); if(!p) continue;
+    const m = p.match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z.]*(?:\s(?:of\s)?[A-Za-z]+)*)\.?\s+(?=\d)/);
+    if(m){ const id = bookId(m[1]); if(!id) continue; cur = id; p = p.slice(m[0].length); }
+    if(!cur || !/^\d/.test(p)) continue;
+    const mc = p.match(/^(\d+)(?::(.*))?$/); if(!mc) continue;
+    const c = +mc[1];
+    if(mc[2] === undefined){ out.push({b:cur, c, v:1, c2:c, v2:0}); continue; }
+    let groups = mc[2].split(",").map(s => s.trim()).filter(Boolean);
+    // merge consecutive single verses like "4,5" into one range
+    let last = null;
+    for(const g of groups){
+      const r = g.match(/^(\d+)(?:\s*[-–]\s*(\d+)(?::(\d+))?)?/); if(!r) continue;
+      const v = +r[1]; let c2 = c, v2 = r[2] ? +r[2] : v;
+      if(r[3]){ c2 = +r[2]; v2 = +r[3]; }
+      if(last && last.c2 === c && c2 === c && v === last.v2 + 1){ last.v2 = v2; continue; }
+      last = {b:cur, c, v, c2, v2}; out.push(last);
+    }
+  }
+  return out;
+}
+function bk(id){ return BOOKS[id - 1]; }
+function label(r){
+  const b = bk(r.b); if(!b) return "";
+  const n = b.id === 19 && r.c2 === r.c ? "Psalm" : b.name;
+  if(r.v2 === 0) return n + " " + r.c;
+  if(r.c2 !== r.c) return `${n} ${r.c}:${r.v}–${r.c2}:${r.v2}`;
+  return n + " " + r.c + ":" + r.v + (r.v2 > r.v ? "–" + r.v2 : "");
+}
+function short(r){ const b = bk(r.b); const l = label(r); return l.replace(b.id === 19 && r.c2 === r.c ? "Psalm" : b.name, b.abbr); }
+async function verses(r){
+  const t = await book(r.b); const out = [];
+  const endC = r.c2 || r.c;
+  for(let c = r.c; c <= endC; c++){
+    const ch = t[c - 1] || []; const from = c === r.c ? r.v : 1; const to = (c === endC && r.v2) ? r.v2 : ch.length;
+    for(let v = from; v <= to && v <= ch.length; v++) out.push({c, v, t: ch[v - 1]});
+  }
+  return out;
+}
+const otUrl = r => `olivetree://bible/${r.b}.${r.c}.${r.v}`;
+const nasbUrl = r => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(label(r)) + "&version=" + (S.set.ed === "NASB1995" ? "NASB1995" : "NASB");
+const isOT = id => id <= 39;
+
+/* ---------------- icons ---------------- */
+const I = {
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M12 15c-4 0-7-2.5-7-6a7 7 0 0 1 14 0c0 3.5-3 6-7 6z"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1.3 6.5-1.3 10 1 3.5-2.3 7-2.3 10-1v14c-3-1.3-6.5-1.3-10 1-3.5-2.3-7-2.3-10-1z"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'
+};
+
+/* ---------------- passage cards ---------------- */
+let pid = 0; const PASS = {};
+function passageHTML(ref, note, opts = {}){
+  const rs = parseRefs(ref); if(!rs.length) return "";
+  const r = rs[0]; const id = "p" + (++pid); PASS[id] = {r, rs, note, ref};
+  const deep = S.set.mode === "deep";
+  return `<article class="pass" id="${id}">
+    <button class="ref" data-open="${id}">${esc(label(r))}${rs.length > 1 ? esc(", " + rs.slice(1).map(x => x.c === r.c && x.b === r.b ? x.v + (x.v2 > x.v ? "–" + x.v2 : "") : short(x)).join(", ")) : ""}</button>
+    ${note ? `<p class="note">${esc(note)}</p>` : ""}
+    <div class="vtext" data-vt>…</div>
+    <div data-mine></div>
+    <div data-comm class="${deep || opts.comm ? "" : "noprint"}"></div>
+    <div class="acts">
+      <a class="chip" href="${otUrl(r)}" data-ot>${I.tree}Olive Tree</a>
+      <a class="chip" href="${nasbUrl(r)}" target="_blank" rel="noopener">${I.ext}NASB</a>
+      <button class="chip" data-open="${id}">${I.book}Chapter</button>
+      <button class="chip" data-savep="${id}">${I.save}Save</button>
+    </div>
+  </article>`;
+}
+async function fillPassages(root){
+  for(const el of root.querySelectorAll(".pass")){
+    const P = PASS[el.id]; if(!P || el.dataset.done) continue; el.dataset.done = 1;
+    try{
+      let vs = [];
+      for(const r of P.rs.slice(0, 4)) vs = vs.concat(await verses(r));
+      const cap = 8, long = vs.length > cap;
+      P.text = vs.map(x => x.t).join(" ");
+      el.querySelector("[data-vt]").innerHTML = vs.slice(0, cap).map(x => `<sup>${x.v}</sup>${esc(x.t)}`).join(" ") + (long ? ` <button class="linkish more" data-open="${el.id}">Read the rest</button>` : "");
+      el.querySelector("[data-mine]").innerHTML = mineHTML(P.r.b, vs);
+      el.querySelector("[data-comm]").innerHTML = await commHTML(P.r, S.set.mode === "deep");
+    }catch(e){ el.querySelector("[data-vt]").innerHTML = '<span class="muted">This passage could not load. Check your connection and try again.</span>'; }
+  }
+}
+function mineHTML(b, vs){
+  const out = [];
+  for(const x of vs){ for(const n of (S.notes[`${b}.${x.c}.${x.v}`] || [])) out.push(`<div class="mine"><div class="who">${esc(n.src === "ot" ? "Your Olive Tree note" : "Your note")} · ${x.c}:${x.v}</div>${esc(n.t)}</div>`); }
+  return out.join("");
+}
+async function commHTML(r, open){
+  const m = await mh(r.b); const ch = m.c[r.c - 1]; if(!ch) return "";
+  const sec = ch.s.find(s => r.v >= s[0] && r.v <= s[1]) || ch.s[0]; if(!sec) return "";
+  const paras = sec[2].split("\n\n");
+  const cid = "c" + (++pid);
+  return `<div class="comm ${open ? "" : "clip"}" id="${cid}" data-hlref="${esc(short({b:r.b,c:r.c,v:sec[0],c2:r.c,v2:sec[1]}))}">
+    <div class="who"><span>Matthew Henry · ${esc(bk(r.b).name)} ${r.c}:${sec[0]}${sec[1] > sec[0] ? "–" + sec[1] : ""}</span>
+    <button class="linkish" data-clip="${cid}">${open ? "Show less" : "Read commentary"}</button></div>
+    ${(open ? paras : paras.slice(0, 1)).map(p => `<p>${esc(p)}</p>`).join("")}
+    ${open ? "" : `<div hidden data-rest>${paras.map(p => `<p>${esc(p)}</p>`).join("")}</div>`}
+  </div>`;
+}
+
+/* ---------------- views ---------------- */
+const view = $("view");
+function setTab(t){ ["tFind","tRead","tBinder"].forEach(x => $(x).classList.toggle("on", x === t)); }
+function go(h){ if(location.hash === "#" + h) route(); else location.hash = h; }
+function route(){
+  const h = location.hash.slice(1) || "home";
+  pid = 0; for(const k in PASS) delete PASS[k];
+  window.scrollTo(0, 0);
+  if(h === "home") return homeView();
+  if(h === "find") return findView();
+  if(h.startsWith("topic-")) return topicView(h.slice(6));
+  if(h.startsWith("naves-")) return navesView(+h.slice(6));
+  if(h === "binder") return binderView("");
+  if(h.startsWith("folder-")) return binderView(h.slice(7));
+  if(h === "words") return wordsView();
+  homeView();
+}
+function homeView(){
+  setTab("tFind");
+  const groups = {};
+  TOPICS.forEach(t => (groups[t.folder || "More topics"] ||= []).push(t));
+  const order = ["Marriage","Parenting","Caregiving","Youth Ministry","More topics"];
+  view.innerHTML = `
+  <section class="hero">
+    <h1>What does the Bible say about…</h1>
+    <p>Ask a question or name a topic, a verse or a feeling.</p>
+    <form class="search" id="qf"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="forgiveness, waiting on God, John 15…" aria-label="Question or topic" value="${esc(S.q)}"><button>Ask</button></form>
+    <div class="chips" style="margin-top:14px">${["forgiveness","waiting on God","caring for aging parents","anxiety","marriage"].map(x => `<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+  </section>
+  ${S.recent.length ? `<p class="kicker">Recent</p><div class="chips" style="margin:8px 0 18px">${S.recent.slice(0, 8).map(x => `<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
+  ${order.filter(g => groups[g]).map(g => `<h2>${esc(g)}</h2><div class="grid">${groups[g].map(t => `<button class="tile" data-topic="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.take[0])}</span></button>`).join("")}</div>`).join("")}
+  ${foot()}`;
+  $("qf").onsubmit = e => { e.preventDefault(); ask($("q").value); };
+}
+function ask(q){
+  q = String(q || "").trim(); if(!q) return;
+  S.q = q; S.recent = [q, ...S.recent.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 12); store.set("dd-recent", S.recent);
+  try{ sessionStorage.setItem("dd-q", q); }catch(e){}
+  const rs = refOnly(q);
+  if(rs){ openReader(rs.b, rs.c, rs.v, rs.v2); return; }
+  go("find");
+}
+function refOnly(q){
+  if(!/\d/.test(q)) return null;
+  const clean = q.replace(/^\s*(what does|read|open|show me)\s+/i, "");
+  const m = clean.match(/^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z.]*(?:\s(?:of\s)?[A-Za-z]+)*)\.?\s+\d+(?::\d+(?:\s*[-–]\s*\d+)?)?\s*$/);
+  if(!m) return null; const r = parseRefs(clean)[0]; return r || null;
+}
+const STOP = new Set("bible bibles lord christian christians what does the say about a an of to in on for and is are do i my me we our us how can when why should with god's gods god about verses verse scripture scriptures say says tell teach teaches".split(" "));
+function stem(w){ return w.replace(/'s$/, "").replace(/(ings|ing|ness|ful|ed|es|s|ly)$/, "").slice(0, 7); }
+function tokens(q){ return q.toLowerCase().replace(/[^a-z' -]/g, " ").split(/[\s-]+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem).filter(w => w.length > 2); }
+function scoreTopic(t, q, toks){
+  const ql = q.toLowerCase(); let s = 0;
+  const hay = [t.title, ...t.aka].map(x => x.toLowerCase());
+  for(const a of hay){ if(ql.includes(a) && a.length > 3) s += a.split(" ").length * 3; }
+  const words = new Set(hay.join(" ").split(/[\s-]+/).map(stem));
+  for(const k of toks) if(words.has(k)) s += 2;
+  return s;
+}
+async function findView(){
+  setTab("tFind");
+  const q = S.q || (() => { try{ return sessionStorage.getItem("dd-q") || ""; }catch(e){ return ""; } })();
+  if(!q) return homeView();
+  S.q = q;
+  const toks = tokens(q);
+  const tops = TOPICS.map(t => [scoreTopic(t, q, toks), t]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+  view.innerHTML = `<form class="search" id="qf" style="margin-bottom:16px"><input id="q" type="search" enterkeyhint="search" value="${esc(q)}" aria-label="Question or topic"><button>Ask</button></form>
+    <div id="res"></div>`;
+  $("qf").onsubmit = e => { e.preventDefault(); ask($("q").value); };
+  const res = $("res");
+  if(tops.length){
+    const t = tops[0];
+    res.innerHTML = `<p class="kicker">Best match</p>${topicBody(t, true)}
+      ${tops.length > 1 ? `<p class="kicker">Also related</p><div class="grid" style="margin:8px 0 6px">${tops.slice(1).map(t => `<button class="tile" data-topic="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.take[0])}</span></button>`).join("")}</div>` : ""}
+      <div id="nvres"><p class="muted small">Looking in Nave's Topical Bible…</p></div>`;
+    fillPassages(res);
+  } else res.innerHTML = `<div id="nvres"><p class="muted">Looking in Nave's Topical Bible…</p></div>`;
+  const nv = await navesMatches(q.replace(/^\s*what does (the )?(bible|scripture|god) (say|teach)( about)?\s*/i, ""), toks, new Set(tops.flatMap(t => t.naves)));
+  const box = $("nvres"); if(!box) return;
+  box.innerHTML = `<h2>Nave's Topical Bible</h2>
+    ${nv.length ? `<p class="sub">Classic topic index with every passage on the subject.</p><div class="grid">${nv.map(([i, n, c]) => `<button class="tile" data-naves="${i}"><b>${esc(title(n))}</b><span>${c} entries</span></button>`).join("")}</div>`
+      : `<p class="sub">No Nave's topic matched those words. Try a single word, like "forgiveness" or "patience".</p>`}
+    <div class="card sage" style="margin-top:16px"><b>Search the wording of every verse</b><p class="small muted" style="margin:4px 0 10px">Finds verses that use your words, in the Berean Standard Bible.</p><button class="btn small" id="wbtn">Search verses for "${esc(q)}"</button></div>`;
+  $("wbtn").onclick = () => go("words");
+}
+function title(n){ return n.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()); }
+async function navesMatches(q, toks, prefer = new Set()){
+  const N = await naves(); const ql = q.toLowerCase(); const out = [];
+  N.forEach(([n, ents], i) => {
+    const nl = n.toLowerCase(); let s = 0;
+    if(nl.length > 3 && !STOP.has(nl) && new RegExp("\\b" + nl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(ql)) s += 10;
+    if(prefer.has(n)) s += 20;
+    const nw = nl.split(/[\s,]+/).map(stem);
+    for(const k of toks){ if(nw.includes(k)) s += 6; else if(nw.some(w => w.startsWith(k) && k.length > 3)) s += 3; }
+    if(s) out.push([s, i, n, ents.length]);
+  });
+  return out.sort((a, b) => b[0] - a[0] || b[3] - a[3]).slice(0, 8).map(x => [x[1], x[2], x[3]]);
+}
+function topicBody(t, compact){
+  const deep = S.set.mode === "deep";
+  const pick = deep ? null : new Set(t.quick);
+  const ot = deep ? t.ot : t.ot.filter(p => pick.has(p[0]));
+  const nt = deep ? t.nt : t.nt.filter(p => pick.has(p[0]));
+  return `<section class="card">
+    <h1 class="title" style="margin-top:0">${esc(t.title)}</h1>
+    <p class="sum">${esc(t.sum)}</p>
+    <p class="kicker">Key takeaways</p><ul class="take">${t.take.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="row" style="margin-top:14px">
+      <button class="btn small" data-savetopic="${t.id}">${I.save}Save topic</button>
+      <button class="btn small ghost" data-outline="${t.id}">${I.out}Study outline</button>
+      ${compact ? `<a class="btn small line" href="#topic-${t.id}">Open topic</a>` : ""}
+    </div>
+  </section>
+  ${ot.length ? `<div class="testament"><h2>Old Testament</h2><span>${deep ? "" : "core passages"}</span></div>${ot.map(p => passageHTML(p[0], p[1])).join("")}` : ""}
+  ${nt.length ? `<div class="testament"><h2>New Testament</h2><span>${deep ? "" : "core passages"}</span></div>${nt.map(p => passageHTML(p[0], p[1])).join("")}` : ""}
+  ${deep ? deepExtras(t) : `<button class="btn ghost" style="width:100%" data-godeep>Switch to Deep study for every passage, word studies and questions</button>`}`;
+}
+function deepExtras(t){
+  return `<h2>Word studies</h2><div class="card">${t.words.map(w => `<div class="word"><div><b>${esc(w[0])}</b><small>${esc(w[1])}</small></div><div>${esc(w[2])}</div></div>`).join("")}</div>
+  <h2>Parallel passages</h2><div class="card"><div>${t.more.map(r => refChip(r)).join("")}</div><div data-prev></div></div>
+  <h2>Reflection questions</h2><div class="card"><ol class="qs">${t.qs.map(q => `<li>${esc(q)}</li>`).join("")}</ol></div>
+  <h2>From Nave's Topical Bible</h2><div class="grid" id="nvlinks"></div>`;
+}
+function refChip(ref){
+  const r = parseRefs(ref)[0]; if(!r) return "";
+  return `<button class="refchip ${isOT(r.b) ? "ot" : "nt"}" data-prevref="${esc(ref)}">${esc(short(r))}</button>`;
+}
+async function topicView(id){
+  setTab("tFind");
+  const t = TOPIC[id]; if(!t) return homeView();
+  view.innerHTML = topicBody(t, false) + foot();
+  fillPassages(view);
+  if(S.set.mode === "deep"){
+    const N = await naves(); const box = $("nvlinks"); if(!box) return;
+    box.innerHTML = t.naves.map(n => { const i = N.findIndex(x => x[0] === n); return i < 0 ? "" : `<button class="tile" data-naves="${i}"><b>${esc(title(n))}</b><span>${N[i][1].length} entries</span></button>`; }).join("");
+  }
+}
+async function navesView(i){
+  setTab("tFind");
+  const N = await naves(); const e = N[i]; if(!e) return homeView();
+  const [n, ents] = e; const deep = S.set.mode === "deep";
+  const shown = deep ? ents : ents.slice(0, 12);
+  view.innerHTML = `<section class="card"><p class="kicker">Nave's Topical Bible</p><h1 class="title">${esc(title(n))}</h1>
+    <p class="small muted" style="margin:0">Tap a reference to read it here. Old Testament references are tan, New Testament green.</p>
+    <div class="row" style="margin-top:12px"><button class="btn small" data-savenaves="${i}">${I.save}Save topic</button><button class="btn small ghost" data-outnaves="${i}">${I.out}Study outline</button></div></section>
+    <div class="card">${shown.map(([lab, refs]) => {
+      const see = !refs && /^see /i.test(lab);
+      const target = see ? N.findIndex(x => x[0] === lab.replace(/^see /i, "").trim().toUpperCase()) : -1;
+      return `<div class="nv"><div class="lab">${see && target >= 0 ? `<button class="linkish" data-naves="${target}">${esc(lab)}</button>` : esc(lab || "General")}</div>
+      <div>${splitRefs(refs).map(r => refChip(r)).join("")}</div><div data-prev></div></div>`; }).join("")}
+    ${!deep && ents.length > shown.length ? `<button class="btn ghost" style="width:100%;margin-top:10px" data-godeep>Show all ${ents.length} entries in Deep study</button>` : ""}</div>${foot()}`;
+}
+function splitRefs(refs){
+  const out = []; let cur = "";
+  for(const part of String(refs || "").split(";")){
+    const p = part.trim(); if(!p) continue;
+    const m = p.match(/^((?:[1-3]\s)?[A-Za-z][A-Za-z]*(?:\s[A-Za-z]+)*)\s+(?=\d)/);
+    if(m) cur = m[1];
+    out.push(m ? p : cur + " " + p);
+  }
+  return out;
+}
+async function showPreview(btn){
+  const box = btn.closest(".nv, .card, .xr, .preview-host")?.querySelector("[data-prev]") || btn.parentElement.nextElementSibling;
+  const ref = btn.dataset.prevref; const rs = parseRefs(ref); if(!rs.length || !box) return;
+  if(box.dataset.ref === ref){ box.innerHTML = ""; box.dataset.ref = ""; return; }
+  box.dataset.ref = ref;
+  let vs = []; for(const r of rs.slice(0, 3)) vs = vs.concat(await verses(r));
+  const r = rs[0];
+  box.innerHTML = `<div class="preview"><b>${esc(label(r))}</b><div class="vtext" style="font-size:18.5px">${vs.slice(0, 10).map(x => `<sup>${x.v}</sup>${esc(x.t)}`).join(" ")}${vs.length > 10 ? " …" : ""}</div>
+    <div class="acts"><button class="chip" data-goref="${esc(ref)}">${I.book}Open chapter</button><a class="chip" href="${otUrl(r)}" data-ot>${I.tree}Olive Tree</a><a class="chip" href="${nasbUrl(r)}" target="_blank" rel="noopener">${I.ext}NASB</a><button class="chip" data-saveref="${esc(ref)}">${I.save}Save</button></div></div>`;
+}
+async function wordsView(){
+  setTab("tFind");
+  const q = S.q.trim(); if(!q) return homeView();
+  view.innerHTML = `<form class="search" id="qf" style="margin-bottom:16px"><input id="q" type="search" value="${esc(q)}" aria-label="Words to find"><button>Find</button></form>
+    <h2 style="margin-top:4px">Verses that use "${esc(q)}"</h2><div class="prog"><i id="pg"></i></div><p class="muted small" id="pgt">Reading all 66 books…</p><div id="wres"></div>`;
+  $("qf").onsubmit = e => { e.preventDefault(); S.q = $("q").value; wordsView(); };
+  const words = q.toLowerCase().replace(/^what does the bible say about\s+/, "").split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
+  if(!words.length) words.push(q.toLowerCase());
+  const hits = [];
+  for(const b of BOOKS){
+    const t = await book(b.id);
+    t.forEach((ch, ci) => ch.forEach((v, vi) => { const l = v.toLowerCase(); if(words.every(w => l.includes(w))) hits.push({b:b.id, c:ci + 1, v:vi + 1, t:v}); }));
+    $("pg") && ($("pg").style.width = (b.id / 66 * 100) + "%");
+  }
+  const pgt = $("pgt"); if(!pgt) return;
+  pgt.textContent = hits.length ? `${hits.length} verse${hits.length > 1 ? "s" : ""} found${hits.length > 300 ? ", showing the first 300" : ""}.` : "No verses use all of those words. Try fewer words.";
+  const re = new RegExp("(" + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+  $("wres").innerHTML = hits.slice(0, 300).map(h => `<div class="item"><button class="ref linkish" style="font-size:16px" data-goref="${esc(bk(h.b).abbr + " " + h.c + ":" + h.v)}">${esc(bk(h.b).name + " " + h.c + ":" + h.v)}</button><div class="q">${esc(h.t).replace(re, "<mark style='background:#F3E7C4'>$1</mark>")}</div></div>`).join("");
+}
+
+/* ---------------- binder ---------------- */
+function binderView(fid){
+  setTab("tBinder");
+  const items = S.binder.filter(it => !fid || it.folders.includes(fid)).sort((a, b) => b.at - a.at);
+  const f = S.folders.find(x => x.id === fid);
+  view.innerHTML = `<h1 class="title">${f ? esc(f.name) : "Your topic binder"}</h1>
+    <p class="sub">${f ? "Everything you've saved under " + esc(f.name) + "." : "Saved topics, verses and commentary highlights, with your own reflections."}</p>
+    <div class="chips" style="margin-bottom:12px"><a class="chip ${!fid ? "on" : ""}" href="#binder">All</a>${S.folders.map(x => `<a class="chip ${x.id === fid ? "on" : ""}" href="#folder-${x.id}">${esc(x.name)} <span class="small">${S.binder.filter(i => i.folders.includes(x.id)).length}</span></a>`).join("")}<button class="chip" id="newF">+ Folder</button></div>
+    <div class="row" style="margin-bottom:14px">
+      <input class="field" id="bq" type="search" placeholder="Search your binder" aria-label="Search your binder" style="flex:1;min-width:180px">
+      ${items.length ? `<button class="btn small ghost" data-outfolder="${esc(fid)}">${I.out}Study outline</button>` : ""}
+      ${f ? `<button class="btn small line" id="editF">Rename or delete</button>` : ""}
+    </div>
+    <div id="bl"></div>${foot()}`;
+  const draw = () => {
+    const s = ($("bq").value || "").toLowerCase();
+    const list = items.filter(it => !s || (it.title + " " + (it.text || "") + " " + (it.note || "")).toLowerCase().includes(s));
+    $("bl").innerHTML = list.length ? list.map(itemHTML).join("") : `<div class="card"><p class="empty" style="margin:0">${S.binder.length ? "Nothing here yet." : "Tap Save on any topic, verse or commentary to start your binder."}</p></div>`;
+  };
+  $("bq").oninput = draw; draw();
+  $("newF").onclick = () => folderSheet();
+  if(f) $("editF").onclick = () => folderSheet(f);
+}
+const KIND = {topic:"Topic", verse:"Passage", highlight:"Commentary highlight", naves:"Nave's topic", search:"Search"};
+function itemHTML(it){
+  return `<div class="item"><div class="k">${esc(KIND[it.type] || "Saved")} · ${it.folders.map(id => esc(S.folders.find(f => f.id === id)?.name || "")).filter(Boolean).join(", ") || "No folder"}</div>
+    <div class="t">${esc(it.title)}</div>
+    ${it.text ? `<div class="q">${esc(it.text.length > 420 ? it.text.slice(0, 420) + "…" : it.text)}</div>` : ""}
+    ${it.note ? `<div class="r">${esc(it.note)}</div>` : ""}
+    <div class="acts">${it.type === "topic" ? `<a class="chip" href="#topic-${esc(it.ref)}">Open</a>` : it.type === "naves" ? `<a class="chip" href="#naves-${esc(it.ref)}">Open</a>` : it.type === "search" ? `<button class="chip" data-ask="${esc(it.ref)}">Search again</button>` : it.ref ? `<button class="chip" data-goref="${esc(it.ref)}">${I.book}Open</button>` : ""}
+    <button class="chip" data-edit="${it.id}">Edit</button></div></div>`;
+}
+function openSheet(html){ $("sheet").innerHTML = html; $("scrim").classList.add("open"); setTimeout(() => $("sheet").querySelector("input,textarea,button")?.focus(), 30); }
+function closeSheet(){ $("scrim").classList.remove("open"); }
+$("scrim").addEventListener("click", e => { if(e.target === $("scrim")) closeSheet(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ if($("scrim").classList.contains("open")) closeSheet(); else if($("reader").classList.contains("open")) closeReader(); } });
+function suggestFolder(name){ const f = S.folders.find(x => x.name.toLowerCase() === String(name || "").toLowerCase()); return f ? [f.id] : []; }
+function saveSheet(item, existing){
+  const it = existing || Object.assign({id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), folders: [], note: ""}, item);
+  const sel = new Set(it.folders);
+  const render = () => openSheet(`<h3>${existing ? "Edit saved item" : "Save to your binder"}</h3>
+    <p class="muted" style="margin:0 0 6px"><b>${esc(it.title)}</b></p>
+    ${it.text ? `<p class="small" style="margin:0 0 6px;max-height:120px;overflow:auto">${esc(it.text.slice(0, 600))}</p>` : ""}
+    <label class="lb">Folders</label>
+    <div class="chips" id="fs">${S.folders.map(f => `<button type="button" class="chip ${sel.has(f.id) ? "on" : ""}" data-f="${f.id}" aria-pressed="${sel.has(f.id)}">${esc(f.name)}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><input class="field" id="nf" placeholder="New folder name" aria-label="New folder name" style="flex:1"><button class="btn small ghost" type="button" id="nfb">Add</button></div>
+    <label class="lb" for="rn">Your reflection</label>
+    <textarea class="field" id="rn" placeholder="What is God showing you here?">${esc(it.note)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn" id="sv" style="flex:1">${existing ? "Save changes" : "Save"}</button>${existing ? `<button class="btn line" id="del">Remove</button>` : ""}<button class="btn line" id="cx">Cancel</button></div>`);
+  render();
+  const wire = () => {
+    $("fs").onclick = e => { const b = e.target.closest("[data-f]"); if(!b) return; const id = b.dataset.f; sel.has(id) ? sel.delete(id) : sel.add(id); b.classList.toggle("on"); b.setAttribute("aria-pressed", sel.has(id)); };
+    $("nfb").onclick = () => { const n = $("nf").value.trim(); if(!n) return; const id = "f" + Date.now().toString(36); S.folders.push({id, name: n}); sel.add(id); it.note = $("rn").value; saveBinder(); render(); wire(); };
+    $("cx").onclick = closeSheet;
+    $("sv").onclick = () => { it.folders = [...sel]; it.note = $("rn").value.trim(); if(!existing) S.binder.push(it); saveBinder(); closeSheet(); toast("Saved to your binder"); if(/^#(binder|folder-)/.test(location.hash)) route(); };
+    if(existing) $("del").onclick = () => { S.binder = S.binder.filter(x => x.id !== it.id); saveBinder(); closeSheet(); toast("Removed"); route(); };
+  };
+  wire();
+}
+function folderSheet(f){
+  openSheet(`<h3>${f ? "Folder" : "New folder"}</h3><label class="lb" for="fn">Name</label><input class="field" id="fn" value="${esc(f ? f.name : "")}" placeholder="For example, Small group">
+    <div class="row" style="margin-top:14px"><button class="btn" id="fok" style="flex:1">${f ? "Rename" : "Create"}</button>${f ? `<button class="btn line" id="fdel">Delete folder</button>` : ""}<button class="btn line" id="fcx">Cancel</button></div>
+    ${f ? `<p class="small muted">Deleting a folder keeps the saved items; they just leave this folder.</p>` : ""}`);
+  $("fcx").onclick = closeSheet;
+  $("fok").onclick = () => { const n = $("fn").value.trim(); if(!n) return; if(f) f.name = n; else S.folders.push({id: "f" + Date.now().toString(36), name: n}); saveBinder(); closeSheet(); route(); };
+  if(f) $("fdel").onclick = () => {
+    if($("fdel").dataset.sure !== "1"){ $("fdel").dataset.sure = "1"; $("fdel").textContent = "Tap again to delete"; return; }
+    S.folders = S.folders.filter(x => x.id !== f.id); S.binder.forEach(i => i.folders = i.folders.filter(x => x !== f.id)); saveBinder(); closeSheet(); go("binder");
+  };
+}
+
+/* ---------------- study outline export ---------------- */
+async function textOf(ref){ let vs = []; for(const r of parseRefs(ref).slice(0, 4)) vs = vs.concat(await verses(r)); return vs.map(x => x.t).join(" "); }
+async function topicOutline(t){
+  const L = [t.title.toUpperCase(), "", t.sum, "", "Key truths"]; t.take.forEach(x => L.push("• " + x));
+  for(const [name, list] of [["Old Testament", t.ot], ["New Testament", t.nt]]){
+    L.push("", name);
+    for(const [ref, note] of list){ const r = parseRefs(ref)[0]; L.push("", label(r) + ": " + note, "   " + (await textOf(ref))); }
+  }
+  L.push("", "Word studies"); t.words.forEach(w => L.push(`• ${w[0]} (${w[1]}): ${w[2]}`));
+  L.push("", "Also read: " + t.more.join("; "));
+  L.push("", "Questions for discussion"); t.qs.forEach((q, i) => L.push(`${i + 1}. ${q}`));
+  const mine = S.binder.filter(i => i.type === "topic" && i.ref === t.id && i.note);
+  if(mine.length){ L.push("", "My reflections"); mine.forEach(i => L.push("• " + i.note)); }
+  return L;
+}
+async function folderOutline(fid){
+  const f = S.folders.find(x => x.id === fid);
+  const items = S.binder.filter(i => !fid || i.folders.includes(fid)).sort((a, b) => a.at - b.at);
+  const L = [(f ? f.name : "My binder").toUpperCase(), ""];
+  for(const it of items){
+    L.push((KIND[it.type] || "Saved") + ": " + it.title);
+    if(it.type === "verse" && it.ref && !it.text) L.push("   " + (await textOf(it.ref)));
+    if(it.text) L.push("   " + it.text);
+    if(it.note) L.push("   My reflection: " + it.note);
+    L.push("");
+  }
+  return L;
+}
+async function navesOutline(i){
+  const N = await naves(); const [n, ents] = N[i]; const L = [title(n).toUpperCase() + " (Nave's Topical Bible)", ""];
+  for(const [lab, refs] of ents.slice(0, 40)){ L.push("• " + (lab || "General") + (refs ? ": " + refs : "")); }
+  return L;
+}
+function outlineSheet(lines, name){
+  const txt = lines.concat(["", "Scripture text from the Berean Standard Bible (public domain). Commentary from Matthew Henry's Concise Commentary (public domain).", "Made with Dig Deeper"]).join("\n");
+  openSheet(`<h3>Study outline</h3><p class="small muted" style="margin:0">Ready to share with your spouse, a small group or your students.</p>
+    <pre class="outline" id="otxt">${esc(txt)}</pre>
+    <div class="row"><button class="btn" id="ocp" style="flex:1">Copy</button>${IN_PREVIEW ? "" : `<button class="btn ghost" id="osh">Share</button><button class="btn ghost" id="odl">Download</button><button class="btn ghost" id="opr">Print</button>`}<button class="btn line" id="ocx">Close</button></div>`);
+  $("ocx").onclick = closeSheet;
+  $("ocp").onclick = () => navigator.clipboard.writeText(txt).then(() => toast("Outline copied"), () => toast("Select the text and copy it"));
+  if(!IN_PREVIEW){
+    $("osh").onclick = () => navigator.share ? navigator.share({title: name, text: txt}).catch(() => {}) : navigator.clipboard.writeText(txt).then(() => toast("Outline copied"));
+    $("odl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/plain"})); a.download = name.replace(/[^\w -]/g, "").trim() + " - study outline.txt"; document.body.appendChild(a); a.click(); a.remove(); };
+    $("opr").onclick = () => { const w = window.open("", "_blank"); if(!w){ toast("Allow pop-ups to print"); return; } w.document.write(`<title>${esc(name)}</title><pre style="white-space:pre-wrap;font:15px/1.5 Georgia,serif;max-width:680px;margin:30px auto">${esc(txt)}</pre>`); w.document.close(); w.focus(); w.print(); };
+  }
+}
+
+/* ---------------- reader ---------------- */
+const R = {stack: [], b: 43, c: 1, v: 0, v2: 0, sel: 0, tab: "comm"};
+function fillBookSelect(){ $("rBook").innerHTML = BOOKS.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join(""); }
+function openReader(b, c, v, v2, push = true){
+  if($("reader").classList.contains("open") && push) R.stack.push({b: R.b, c: R.c, v: R.sel});
+  else if(!$("reader").classList.contains("open")) R.stack = [];
+  Object.assign(R, {b, c, v: v || 0, v2: v2 || v || 0, sel: v || 0});
+  $("reader").classList.add("open"); document.body.style.overflow = "hidden";
+  drawChapter();
+}
+function closeReader(){ $("reader").classList.remove("open"); $("study").classList.remove("open"); document.body.style.overflow = ""; }
+$("rClose").onclick = closeReader;
+$("rBack").onclick = () => { const p = R.stack.pop(); if(!p) return closeReader(); Object.assign(R, {b: p.b, c: p.c, v: p.v, v2: p.v, sel: p.v}); drawChapter(); };
+$("rBook").onchange = () => { R.stack.push({b: R.b, c: R.c, v: R.sel}); Object.assign(R, {b: +$("rBook").value, c: 1, v: 0, v2: 0, sel: 0}); drawChapter(); };
+$("rCh").onchange = () => { R.stack.push({b: R.b, c: R.c, v: R.sel}); Object.assign(R, {c: +$("rCh").value, v: 0, v2: 0, sel: 0}); drawChapter(); };
+$("sClose").onclick = () => $("study").classList.remove("open");
+async function drawChapter(){
+  const b = bk(R.b); $("rBook").value = R.b;
+  $("rCh").innerHTML = Array.from({length: b.ch}, (_, i) => `<option value="${i + 1}">${b.id === 19 ? "Psalm" : "Chapter"} ${i + 1}</option>`).join(""); $("rCh").value = R.c;
+  $("rText").innerHTML = `<p class="muted">Loading…</p>`;
+  const t = await book(R.b); const ch = t[R.c - 1] || [];
+  $("rText").innerHTML = `<h3>${esc(b.id === 19 ? "Psalm " + R.c : b.name + " " + R.c)}</h3>
+    <div>${ch.map((x, i) => { const v = i + 1; const hit = R.v && v >= R.v && v <= R.v2; return `<span class="rv ${hit ? "hit" : ""} ${v === R.sel ? "sel" : ""} ${S.notes[R.b + "." + R.c + "." + v] ? "noted" : ""}" data-v="${v}" id="v${v}"><sup>${v}</sup>${esc(x)}</span> `; }).join("")}</div>
+    <p class="small muted" style="margin-top:18px">Berean Standard Bible. <a href="${nasbUrl({b: R.b, c: R.c, v: 1, c2: R.c, v2: 0})}" target="_blank" rel="noopener">Read ${esc(b.name)} ${R.c} in the ${S.set.ed === "NASB1995" ? "NASB 1995" : "NASB"}</a> · <a href="${otUrl({b: R.b, c: R.c, v: R.sel || 1})}">Open in Olive Tree</a></p>
+    <div class="rnav"><button class="btn small ghost" id="prevC" ${R.b === 1 && R.c === 1 ? "disabled" : ""}>Previous</button><button class="btn small ghost" id="nextC" ${R.b === 66 && R.c === 22 ? "disabled" : ""}>Next</button></div>`;
+  $("prevC").onclick = () => step(-1); $("nextC").onclick = () => step(1);
+  $("rText").scrollTop = 0;
+  if(R.sel){ const el = $("v" + R.sel); el && el.scrollIntoView({block: "center"}); selectVerse(R.sel, false); }
+  else { $("sRef").textContent = b.name + " " + R.c; $("sTabs").innerHTML = ""; $("sBody").innerHTML = `<p class="muted">Tap any verse to see commentary, cross-references, background and your notes.</p>`; contextTab(); }
+}
+function step(d){
+  let b = R.b, c = R.c + d;
+  if(c < 1){ b--; c = bk(b).ch; } else if(c > bk(b).ch){ b++; c = 1; }
+  Object.assign(R, {b, c, v: 0, v2: 0, sel: 0}); drawChapter();
+}
+$("rText").addEventListener("click", e => { const s = e.target.closest(".rv"); if(s) selectVerse(+s.dataset.v, true); });
+function selectVerse(v, user){
+  R.sel = v;
+  document.querySelectorAll(".rv.sel").forEach(x => x.classList.remove("sel")); $("v" + v)?.classList.add("sel");
+  $("sRef").textContent = label({b: R.b, c: R.c, v, c2: R.c, v2: v});
+  const tabs = [["comm","Commentary"],["xref","Cross-references"],["ctx","Background"],["note","My notes"],["more","Olive Tree & NASB"]];
+  $("sTabs").innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${R.tab === k ? "on" : ""}">${n}</button>`).join("");
+  $("study").classList.add("open");
+  drawTab();
+}
+$("sTabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(!b) return; R.tab = b.dataset.tab; $("sTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawTab(); });
+async function drawTab(){
+  const sb = $("sBody"); const r = {b: R.b, c: R.c, v: R.sel, c2: R.c, v2: R.sel};
+  sb.scrollTop = 0;
+  if(R.tab === "comm"){
+    sb.innerHTML = (await commHTML(r, true)) + `<div class="acts" style="margin-top:10px"><a class="chip" href="${otUrl(r)}" data-ot>${I.tree}See your Preacher's Outline notes in Olive Tree</a><button class="chip" data-saveref="${esc(short(r))}">${I.save}Save verse</button></div><p class="small muted">Select any words in the commentary to save them as a highlight.</p>`;
+  } else if(R.tab === "xref"){
+    const x = await xrefs(R.b); const list = x[R.c + "." + R.sel] || [];
+    sb.innerHTML = list.length ? `<p class="small muted" style="margin-top:0">From the Treasury of Scripture Knowledge, grouped by the words they explain.</p>` + list.map(([an, refs]) => `<div class="xr preview-host"><div class="an">"${esc(an)}"</div><div>${refs.split("|").slice(0, 24).map(rf => refChip(rf)).join("")}</div><div data-prev></div></div>`).join("") : `<p class="muted">No cross-references for this verse.</p>`;
+  } else if(R.tab === "ctx"){
+    contextTab();
+  } else if(R.tab === "note"){
+    const k = `${R.b}.${R.c}.${R.sel}`; const list = S.notes[k] || [];
+    sb.innerHTML = `${list.map((n, i) => `<div class="mine"><div class="who">${n.src === "ot" ? "From Olive Tree" : "My note"}</div>${esc(n.t)} <button class="linkish" data-delnote="${i}">Remove</button></div>`).join("") || `<p class="muted" style="margin-top:0">No notes on this verse yet.</p>`}
+      <label class="lb" for="nt">Add a note on ${esc(bk(R.b).abbr)} ${R.c}:${R.sel}</label><textarea class="field" id="nt" placeholder="Something you noticed, or a point from your sermon outline"></textarea>
+      <button class="btn small" style="margin-top:8px" id="addnote">Save note</button>`;
+    $("addnote").onclick = () => { const t = $("nt").value.trim(); if(!t) return; (S.notes[k] ||= []).push({t, src: "me", at: Date.now()}); saveNotes(); $("v" + R.sel)?.classList.add("noted"); drawTab(); toast("Note saved"); };
+  } else {
+    sb.innerHTML = `<p style="margin-top:0">Your Preacher's Outline & Sermon Bible lives in Olive Tree. This opens ${esc(bk(R.b).name)} ${R.c}:${R.sel} there, and the commentary in your split screen follows along.</p>
+      <div class="acts"><a class="btn small" href="${otUrl(r)}" data-ot>${I.tree}Open in Olive Tree</a><a class="btn small ghost" href="${nasbUrl(r)}" target="_blank" rel="noopener">${I.ext}Read in the ${S.set.ed === "NASB1995" ? "NASB 1995" : "NASB"}</a></div>
+      <p class="small muted">Tip: in Olive Tree, open the split window and choose the Preacher's Outline & Sermon Bible so it follows the verse you're on.</p>`;
+  }
+}
+async function contextTab(){
+  const sb = $("sBody"); const m = await mh(R.b); const ch = m.c[R.c - 1];
+  const intro = m.intro.split("\n\n");
+  sb.innerHTML = `${ch && ch.o.length ? `<p class="kicker">${esc(bk(R.b).id === 19 ? "Psalm " + R.c : "Chapter " + R.c)} outline</p><ul class="take">${ch.o.map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}
+    <p class="kicker" style="margin-top:14px">About ${esc(bk(R.b).name)}</p><div class="comm" id="introc"><div class="who"><span>Matthew Henry's introduction</span></div>${intro.map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
+}
+
+/* ---------------- highlights ---------------- */
+let lastSel = null;
+document.addEventListener("selectionchange", () => {
+  const s = window.getSelection(); const t = s ? s.toString().trim() : "";
+  const node = s && s.anchorNode ? (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement) : null;
+  const comm = node && node.closest ? node.closest(".comm") : null;
+  if(t.length > 12 && comm){ lastSel = {t, ref: comm.dataset.hlref || ""}; $("hlbtn").style.display = "inline-flex"; }
+  else if(!t){ setTimeout(() => { if(!window.getSelection().toString().trim()) $("hlbtn").style.display = "none"; }, 400); }
+});
+$("hlbtn").addEventListener("pointerdown", e => e.preventDefault());
+$("hlbtn").onclick = () => {
+  if(!lastSel) return; $("hlbtn").style.display = "none";
+  saveSheet({type: "highlight", title: "Matthew Henry on " + (lastSel.ref || "this passage"), ref: lastSel.ref, text: lastSel.t, folders: []});
+};
+
+/* ---------------- settings, import, backup ---------------- */
+function settingsSheet(){
+  openSheet(`<h3>Settings</h3>
+    <label class="lb">NASB edition for links</label>
+    <div class="seg"><button id="e20" aria-pressed="${S.set.ed !== "NASB1995"}">NASB 2020</button><button id="e95" aria-pressed="${S.set.ed === "NASB1995"}">NASB 1995</button></div>
+    <label class="lb">Bring in your Olive Tree notes</label>
+    <p class="small" style="margin:0 0 8px">On the Olive Tree website, sign in and choose Export Notes. Olive Tree emails a spreadsheet (.csv) of your notes. Pick that file here and your notes show up under the matching verses.</p>
+    <input type="file" id="otcsv" accept=".csv,text/csv" class="field">
+    <p class="small muted" id="otmsg"></p>
+    <label class="lb">Back up your binder and notes</label>
+    <p class="small" style="margin:0 0 8px">Everything you save stays on this phone. Copy a backup now and then, and paste it here to restore or move to another device.</p>
+    <div class="row"><button class="btn small ghost" id="bk">Copy backup</button>${IN_PREVIEW ? "" : `<button class="btn small ghost" id="bkd">Download backup</button>`}</div>
+    <textarea class="field" id="bkin" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea>
+    <button class="btn small line" id="bkr" style="margin-top:8px">Restore from pasted backup</button>
+    <p class="foot">${credits()}</p>
+    <button class="btn" id="scx" style="width:100%;margin-top:10px">Done</button>`);
+  $("e20").onclick = () => { S.set.ed = "NASB"; saveSet(); settingsSheet(); };
+  $("e95").onclick = () => { S.set.ed = "NASB1995"; saveSet(); settingsSheet(); };
+  $("scx").onclick = () => { closeSheet(); route(); };
+  $("otcsv").onchange = async e => { const f = e.target.files[0]; if(!f) return; const n = importOliveTree(f.text ? await f.text() : await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.readAsText(f); })); $("otmsg").textContent = n ? `Added ${n} note${n > 1 ? "s" : ""} from Olive Tree.` : "I couldn't find verse references in that file. If it's the Olive Tree notes export, let Claude know so the import can be adjusted."; };
+  const backup = () => JSON.stringify({v: 1, folders: S.folders, binder: S.binder, notes: S.notes});
+  $("bk").onclick = () => navigator.clipboard.writeText(backup()).then(() => toast("Backup copied"), () => toast("Couldn't copy here"));
+  if(!IN_PREVIEW) $("bkd").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([backup()], {type: "application/json"})); a.download = "dig-deeper-backup.json"; document.body.appendChild(a); a.click(); a.remove(); };
+  $("bkr").onclick = () => {
+    try{ const d = JSON.parse($("bkin").value); if(!Array.isArray(d.binder)) throw 0;
+      const ids = new Set(S.binder.map(i => i.id)); d.binder.forEach(i => { if(!ids.has(i.id)) S.binder.push(i); });
+      (d.folders || []).forEach(f => { if(!S.folders.some(x => x.id === f.id)) S.folders.push(f); });
+      Object.entries(d.notes || {}).forEach(([k, l]) => { const cur = S.notes[k] ||= []; l.forEach(n => { if(!cur.some(c => c.t === n.t)) cur.push(n); }); });
+      saveBinder(); saveNotes(); toast("Backup restored"); closeSheet(); route();
+    }catch(e){ toast("That doesn't look like a Dig Deeper backup"); }
+  };
+}
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if(ch === '"') q = true; else if(ch === ","){ row.push(cell); cell = ""; }
+    else if(ch === "\n" || ch === "\r"){ if(ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function importOliveTree(text){
+  const rows = parseCSV(text.replace(/^\uFEFF/, "")); if(rows.length < 2) return 0;
+  const head = rows[0].map(h => h.toLowerCase());
+  let rc = head.findIndex(h => /verse|reference|location|passage/.test(h));
+  let tc = head.findIndex(h => /note|text|content|body/.test(h) && !/date|title/.test(h));
+  const tt = head.findIndex(h => /title/.test(h));
+  let n = 0;
+  for(const r of rows.slice(1)){
+    let refCell = rc >= 0 ? r[rc] : r.find(c => parseRefs(c).length);
+    const rs = parseRefs(refCell || ""); if(!rs.length) continue;
+    let t = tc >= 0 ? r[tc] : r.filter(c => c !== refCell).sort((a, b) => b.length - a.length)[0];
+    t = [tt >= 0 && r[tt] && r[tt] !== t ? r[tt] : "", (t || "").replace(/<[^>]*>/g, " ")].filter(Boolean).join(": ").trim();
+    if(!t) continue;
+    const k = `${rs[0].b}.${rs[0].c}.${rs[0].v}`; const cur = S.notes[k] ||= [];
+    if(!cur.some(c => c.t === t)){ cur.push({t, src: "ot", at: Date.now()}); n++; }
+  }
+  saveNotes(); return n;
+}
+function credits(){
+  return `Verse text: Berean Standard Bible (public domain). Commentary: Matthew Henry's Concise Commentary (public domain). Cross-references: Treasury of Scripture Knowledge (public domain), arranged by CrossReferences.org (CC0). Topics: Nave's Topical Bible (public domain). Topic summaries, notes, word studies and questions are original to this app. NASB links open Bible Gateway; NASB® and New American Standard Bible® are registered trademarks of <a href="https://www.lockman.org" target="_blank" rel="noopener">The Lockman Foundation</a>. Olive Tree and the Preacher's Outline & Sermon Bible belong to their owners; links only open your own Olive Tree app.`;
+}
+function foot(){ return `<p class="foot">${credits()}</p>`; }
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button, a"); if(!t) return;
+  const d = t.dataset;
+  if(d.ask){ ask(d.ask); return; }
+  if(d.topic){ go("topic-" + d.topic); return; }
+  if(d.naves){ go("naves-" + d.naves); return; }
+  if(d.open){ const P = PASS[d.open]; if(P) openReader(P.r.b, P.r.c, P.r.v, P.r.c2 === P.r.c ? (P.r.v2 || P.r.v) : 999); return; }
+  if(d.goref){ const r = parseRefs(d.goref)[0]; if(r) openReader(r.b, r.c, r.v, r.v2 || r.v); return; }
+  if(d.prevref !== undefined){ showPreview(t); return; }
+  if(d.clip){ const c = $(d.clip); const rest = c.querySelector("[data-rest]"); if(rest){ c.querySelectorAll(":scope > p").forEach(p => p.remove()); c.insertAdjacentHTML("beforeend", rest.innerHTML); rest.remove(); c.classList.remove("clip"); t.textContent = "Show less"; } else { const ps = [...c.querySelectorAll(":scope > p")]; ps.slice(1).forEach(p => p.remove()); c.insertAdjacentHTML("beforeend", `<div hidden data-rest>${ps.map(p => p.outerHTML).join("")}</div>`); c.classList.add("clip"); t.textContent = "Read commentary"; } return; }
+  if(d.savep){ const P = PASS[d.savep]; const topic = location.hash.startsWith("#topic-") ? TOPIC[location.hash.slice(7)] : null; saveSheet({type: "verse", title: label(P.r), ref: P.ref, text: P.text || "", folders: suggestFolder(topic?.folder)}); return; }
+  if(d.saveref){ const r = parseRefs(d.saveref)[0]; saveSheet({type: "verse", title: label(r), ref: d.saveref, text: await textOf(d.saveref), folders: []}); return; }
+  if(d.savetopic){ const tp = TOPIC[d.savetopic]; saveSheet({type: "topic", title: tp.title, ref: tp.id, text: tp.sum, folders: suggestFolder(tp.folder)}); return; }
+  if(d.savenaves){ const N = await naves(); saveSheet({type: "naves", title: title(N[+d.savenaves][0]) + " (Nave's)", ref: d.savenaves, text: "", folders: []}); return; }
+  if(d.outline){ const tp = TOPIC[d.outline]; outlineSheet(await topicOutline(tp), tp.title); return; }
+  if(d.outnaves){ const N = await naves(); outlineSheet(await navesOutline(+d.outnaves), title(N[+d.outnaves][0])); return; }
+  if(d.outfolder !== undefined){ const f = S.folders.find(x => x.id === d.outfolder); outlineSheet(await folderOutline(d.outfolder), f ? f.name : "My binder"); return; }
+  if(d.edit){ const it = S.binder.find(x => x.id === d.edit); if(it) saveSheet(null, it); return; }
+  if(d.delnote !== undefined){ const k = `${R.b}.${R.c}.${R.sel}`; (S.notes[k] || []).splice(+d.delnote, 1); if(!S.notes[k].length){ delete S.notes[k]; $("v" + R.sel)?.classList.remove("noted"); } saveNotes(); drawTab(); return; }
+  if(d.godeep !== undefined){ setMode("deep"); return; }
+  if(d.ot !== undefined && IN_PREVIEW){ e.preventDefault(); toast("Olive Tree links work once the app is on your phone"); return; }
+});
+function setMode(m){ S.set.mode = m; saveSet(); $("mQuick").setAttribute("aria-pressed", m === "quick"); $("mDeep").setAttribute("aria-pressed", m === "deep"); route(); }
+$("mQuick").onclick = () => setMode("quick");
+$("mDeep").onclick = () => setMode("deep");
+$("homeBtn").onclick = () => { closeReader(); go("home"); };
+$("tFind").onclick = () => { closeReader(); go("home"); };
+$("tRead").onclick = () => openReader(R.b, R.c, R.sel, R.sel, false);
+$("tBinder").onclick = () => { closeReader(); go("binder"); };
+$("setBtn").onclick = settingsSheet;
+window.addEventListener("hashchange", route);
+
+/* ---------------- boot ---------------- */
+$("mQuick").setAttribute("aria-pressed", S.set.mode !== "deep"); $("mDeep").setAttribute("aria-pressed", S.set.mode === "deep");
+(async () => {
+  try{
+    BOOKS = await getJSON("data/books.json"); initAliases(); fillBookSelect();
+    try{ S.q = sessionStorage.getItem("dd-q") || ""; }catch(e){}
+    route();
+  }catch(e){ view.innerHTML = `<div class="card"><p>Dig Deeper couldn't load its Bible files. Check your connection and reload.</p></div>`; }
+})();
+if("serviceWorker" in navigator && location.protocol === "https:" && !IN_PREVIEW) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
